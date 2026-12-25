@@ -1,16 +1,4 @@
-@font-face {
-  font-family: "LINE Seed JP";
-  src: url("/fonts/LINESeedJP_Rg.woff2") format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "LINE Seed JP";
-  src: url("/fonts/LINESeedJP_Bd.woff2") format("woff2");
-  font-weight: 700;
-  font-display: swap;
-}
+@import "./fonts.css";
 
 :root {
   /* ロゴの3色。緑は面と線に使い、白地の文字には使わない（コントラストが足りないため） */
@@ -78,6 +66,8 @@ h1,
 h2,
 h3 {
   line-height: 1.4;
+  /* 見出しは約物と仮名の空きを詰める */
+  font-feature-settings: "palt";
 }
 
 a {
@@ -170,13 +160,26 @@ button {
   gap: 48px 24px;
 }
 
+/* 右の列を下げて、2列を互い違いに見せる */
+@media (min-width: 840px) {
+  .work-grid[data-stagger] {
+    gap: 80px 40px;
+    padding-bottom: 120px;
+  }
+
+  .work-grid[data-stagger] .work-card:nth-child(even) {
+    position: relative;
+    top: 120px;
+  }
+}
+
 .work-card {
   display: block;
 }
 
 .work-thumb {
   position: relative;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: var(--radius-l);
   background-color: var(--color-bg-subtle);
@@ -214,6 +217,7 @@ button {
 }
 
 .work-desc {
+  text-wrap: pretty;
   margin-top: 4px;
 }
 
@@ -258,6 +262,13 @@ button {
   }
 }
 
+/* トップのキャラクターも、組み上がる動きが始まるまで隠しておく（JS が動かないときは data-nav が付かず、そのまま見える） */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-nav="push"] [data-intro]:not([data-ready]) {
+    visibility: hidden;
+  }
+}
+
 /* 登場アニメーションの前にカードが一瞬見えないよう、最初から隠しておく（表示は WorkGrid の GSAP が行う） */
 html:not([data-nav="traverse"]) .work-card,
 .work-grid[data-always-reveal] .work-card {
@@ -291,6 +302,7 @@ html:not([data-nav="traverse"]) .work-card,
 }
 
 .detail-hero > img {
+  position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;

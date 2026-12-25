@@ -14,6 +14,8 @@ type Props = {
   alwaysReveal?: boolean
   // true のときは、3列で小さく並べて説明文を省く
   dense?: boolean
+  // true のときは、右の列を下げて互い違いに並べる
+  stagger?: boolean
 }
 
 const WorkCardItem = ({
@@ -39,13 +41,15 @@ const WorkCardItem = ({
       <div className="work-thumb">
         {work.eyecatch && (
           <img
-            src={work.eyecatch}
+            src={work.thumbnail ?? work.eyecatch}
             alt={work.title}
             style={{
               ...(enableViewTransition ? { viewTransitionName: `work-image-${work.slug}` } : {}),
+              objectPosition: work.focus,
               opacity: showVideo ? 0 : 1,
             }}
             loading="lazy"
+            decoding="async"
           />
         )}
         {work.backgroundMovie && (
@@ -73,7 +77,7 @@ const WorkCardItem = ({
   )
 }
 
-export const WorkGrid = ({ works, enableViewTransition = true, alwaysReveal = false, dense = false }: Props) => {
+export const WorkGrid = ({ works, enableViewTransition = true, alwaysReveal = false, dense = false, stagger = false }: Props) => {
   const gridRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -112,7 +116,7 @@ export const WorkGrid = ({ works, enableViewTransition = true, alwaysReveal = fa
   }, [works, alwaysReveal])
 
   return (
-    <div ref={gridRef} className="work-grid" data-always-reveal={alwaysReveal || undefined} data-dense={dense || undefined}>
+    <div ref={gridRef} className="work-grid" data-always-reveal={alwaysReveal || undefined} data-dense={dense || undefined} data-stagger={stagger || undefined}>
       {works.map((work) => (
         <WorkCardItem
           key={work.slug}

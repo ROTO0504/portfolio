@@ -20,7 +20,7 @@ const featured = [...appWorks, ...videoWorks].slice(0, 6)
   <section class="container hero">
     <HeroCopy client:load />
     <button type="button" class="hero-character" aria-label="キャラクターをつつく">
-      <Character motion="watch" />
+      <Character motion="watch" intro />
     </button>
   </section>
 
@@ -29,7 +29,7 @@ const featured = [...appWorks, ...videoWorks].slice(0, 6)
       <SectionTitle client:visible title="Works" />
       <a href="/works" class="text-link works-all">すべての作品を見る</a>
     </div>
-    <WorkGrid client:visible works={featured} enableViewTransition={false} alwaysReveal />
+    <WorkGrid client:visible works={featured} enableViewTransition={false} alwaysReveal stagger />
   </section>
 </Layout>
 
@@ -66,7 +66,7 @@ const featured = [...appWorks, ...videoWorks].slice(0, 6)
 
   .hero-character {
     justify-self: end;
-    width: min(100%, 560px, 68svh);
+    width: min(100%, 600px, 72svh);
     border-radius: var(--radius-l);
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
@@ -113,7 +113,7 @@ const featured = [...appWorks, ...videoWorks].slice(0, 6)
     }
 
     .hero-character {
-      width: min(72%, 360px);
+      width: min(84%, 360px);
     }
 
     .works-head {

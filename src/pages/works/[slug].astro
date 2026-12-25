@@ -33,7 +33,7 @@ const nextWork = currentIndex < allWorks.length - 1 ? allWorks[currentIndex + 1]
     <div class="detail-hero">
       {
         work.eyecatch && (
-          <img src={work.eyecatch} alt={work.title} style={`view-transition-name: work-image-${slug}`} />
+          <img src={work.eyecatch} alt={work.title} style={`view-transition-name: work-image-${slug}; object-position: ${work.focus ?? "50% 50%"}`} />
         )
       }
       {
@@ -75,6 +75,7 @@ const nextWork = currentIndex < allWorks.length - 1 ? allWorks[currentIndex + 1]
       {
         prevWork && (
           <a href={`/works/${prevWork.slug}`} class="work-nav-link">
+            <span class="work-thumb"><img src={prevWork.thumbnail ?? prevWork.eyecatch} alt="" loading="lazy" style={`object-position: ${prevWork.focus ?? "50% 50%"}`} /></span>
             <span class="work-nav-label">前の作品</span>
             <span class="work-nav-title">{prevWork.title}</span>
           </a>
@@ -83,6 +84,7 @@ const nextWork = currentIndex < allWorks.length - 1 ? allWorks[currentIndex + 1]
       {
         nextWork && (
           <a href={`/works/${nextWork.slug}`} class="work-nav-link next">
+            <span class="work-thumb"><img src={nextWork.thumbnail ?? nextWork.eyecatch} alt="" loading="lazy" style={`object-position: ${nextWork.focus ?? "50% 50%"}`} /></span>
             <span class="work-nav-label">次の作品</span>
             <span class="work-nav-title">{nextWork.title}</span>
           </a>
@@ -97,10 +99,8 @@ const nextWork = currentIndex < allWorks.length - 1 ? allWorks[currentIndex + 1]
   .work-nav {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
+    gap: 32px;
     margin-top: 80px;
-    padding-top: 32px;
-    border-top: 5px solid var(--color-ink);
   }
 
   .work-nav-link {
@@ -111,10 +111,10 @@ const nextWork = currentIndex < allWorks.length - 1 ? allWorks[currentIndex + 1]
 
   .work-nav-link.next {
     grid-column: 2;
-    text-align: right;
   }
 
   .work-nav-label {
+    margin-top: 12px;
     font-size: 14px;
     color: var(--color-text-secondary);
   }
@@ -123,6 +123,10 @@ const nextWork = currentIndex < allWorks.length - 1 ? allWorks[currentIndex + 1]
     font-size: 20px;
     font-weight: 700;
     line-height: 1.4;
+  }
+
+  .work-nav-link:hover .work-thumb {
+    border-radius: 64px;
   }
 
   .work-nav-link:hover .work-nav-title {
@@ -137,6 +141,14 @@ const nextWork = currentIndex < allWorks.length - 1 ? allWorks[currentIndex + 1]
   }
 
   @media (max-width: 599px) {
+    .work-nav {
+      gap: 16px;
+    }
+
+    .work-nav-link:hover .work-thumb {
+      border-radius: var(--radius-m);
+    }
+
     .work-nav-title {
       font-size: 16px;
     }

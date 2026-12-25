@@ -1,4 +1,5 @@
 import gsap from "gsap"
+import { setupHair } from "@/lib/hair"
 
 /**
  * still:  ふだんは止まっていて、リンクに触れるとまばたきする（ヘッダー）
@@ -149,6 +150,41 @@ const setup = (svg: SVGSVGElement, signal: AbortSignal) => {
         .to(head, { duration: 0.6 })
     })
 
+  // 髪がぽこぽこ生え、線が引かれ、最後に目が開く
+  const intro = () => {
+    const lines = [...svg.querySelectorAll<SVGPathElement>(".line")]
+    current?.kill()
+    busy = true
+    setEyes("closed")
+    current = gsap.timeline({
+      onComplete: () => {
+        busy = false
+        gsap.set(lines, { clearProps: "strokeDasharray,strokeDashoffset,opacity" })
+      },
+    })
+    for (const line of lines) {
+      const length = line.getTotalLength()
+      gsap.set(line, { strokeDasharray: length + 10, strokeDashoffset: length + 10, opacity: 0 })
+    }
+    current
+      .from(svg.querySelectorAll("[data-puff]"), {
+        scale: 0,
+        transformOrigin: "50% 50%",
+        duration: 0.6,
+        ease: "back.out(2)",
+        stagger: { each: 0.045, from: "random" },
+      })
+      .from(svg.querySelector("[data-lump]"), { opacity: 0, duration: 0.2 }, 0.3)
+      .set(lines, { opacity: 1, stagger: 0.12 }, 0.35)
+      .to(lines, { strokeDashoffset: 0, duration: 0.75, ease: "power2.out", stagger: 0.12 }, 0.35)
+      .from(svg.querySelector("[data-ear]"), { scale: 0, transformOrigin: "50% 50%", duration: 0.4, ease: "back.out(2)" }, 0.6)
+      .from(eyes, { opacity: 0, duration: 0.15 }, 0.9)
+      .call(() => setEyes("open"), [], 1.35)
+      .to(body, { y: -10, duration: 0.16, ease: "power2.out" }, 1.35)
+      .to(body, { y: 0, duration: 0.6, ease: "bounce.out" }, 1.51)
+    svg.setAttribute("data-ready", "")
+  }
+
   // 画面の外にいる間は動かさない
   let onEnter: (() => void) | undefined
   const observer = new IntersectionObserver(
@@ -165,21 +201,23 @@ const setup = (svg: SVGSVGElement, signal: AbortSignal) => {
   )
   observer.observe(svg)
 
+  if (motion !== "still") {
+    setupHair(svg, { head, body, pivot: [92, 160], isVisible: () => visible }, signal)
+  }
+
   const followPointer = (onMove?: () => void) => {
-    window.addEventListener(
-      "pointermove",
-      (e) => {
-        onMove?.()
-        if (!visible || busy) return
-        const rect = svg.getBoundingClientRect()
-        const clamp = gsap.utils.clamp(-1, 1)
-        lookAt(
-          clamp((e.clientX - (rect.left + rect.width * 0.65)) / (window.innerWidth * 0.4)),
-          clamp((e.clientY - (rect.top + rect.height * 0.55)) / (window.innerHeight * 0.5)),
-        )
-      },
-      { signal, passive: true },
-    )
+    const follow = (e: PointerEvent) => {
+      onMove?.()
+      if (!visible || busy) return
+      const rect = svg.getBoundingClientRect()
+      const clamp = gsap.utils.clamp(-1, 1)
+      lookAt(
+        clamp((e.clientX - (rect.left + rect.width * 0.65)) / (window.innerWidth * 0.4)),
+        clamp((e.clientY - (rect.top + rect.height * 0.55)) / (window.innerHeight * 0.5)),
+      )
+    }
+    window.addEventListener("pointermove", follow, { signal, passive: true })
+    window.addEventListener("pointerdown", follow, { signal, passive: true })
     // ポインターのない端末では、ときどき自分から視線を動かす
     if (window.matchMedia("(hover: none)").matches) {
       const glance = () => {
@@ -230,6 +268,7 @@ const setup = (svg: SVGSVGElement, signal: AbortSignal) => {
     )
     blinkLoop()
     resetIdle()
+    if (svg.hasAttribute("data-intro") && document.documentElement.dataset.nav !== "traverse") intro()
   }
 
   if (motion === "peek") {

@@ -12,7 +12,7 @@ const curls = [
 ---
 
 <footer class:list={["footer", { "hair-only": isContact }]} transition:animate="none">
-  <svg class="curls" viewBox="0 0 1500 120" aria-hidden="true">
+  <svg class="curls" data-curls viewBox="0 0 1500 120" aria-hidden="true">
     {curls.map(([cx, cy, r]) => <circle cx={cx} cy={cy} r={r} />)}
   </svg>
 
@@ -36,6 +36,17 @@ const curls = [
   {!isContact && <Character motion="peek" crop="-60 56 320 74" class="face" />}
 </footer>
 
+<script>
+  import { setupCurls } from "@/lib/curls"
+
+  let controller: AbortController | null = null
+  document.addEventListener("astro:page-load", () => {
+    controller?.abort()
+    controller = new AbortController()
+    setupCurls(controller.signal)
+  })
+</script>
+
 <style>
   .footer {
     position: relative;
@@ -55,7 +66,9 @@ const curls = [
     width: max(100%, 960px);
     transform: translateX(-50%);
     fill: var(--color-green);
-    overflow: hidden;
+    overflow: visible;
+    /* 房が上に跳ねる分だけ残し、下は文字に重ならないよう切る */
+    clip-path: inset(-40px 0 0);
   }
 
   .cta {

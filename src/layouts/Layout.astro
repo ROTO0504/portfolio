@@ -3,6 +3,7 @@ import "@/styles/global.css"
 import { ClientRouter } from "astro:transitions"
 import Header from "@/components/Header.astro"
 import Footer from "@/components/Footer.astro"
+import HairWipe from "@/components/HairWipe.astro"
 
 type Props = {
   title?: string
@@ -38,6 +39,8 @@ const ogImageUrl = new URL(ogImage, Astro.url).href
     <meta property="og:url" content={Astro.url.href} />
     <meta property="og:image" content={ogImageUrl} />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="/fonts/LINESeedJP_Bd.base.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/LINESeedJP_Rg.base.woff2" as="font" type="font/woff2" crossorigin />
     <ClientRouter />
     <script is:inline>
       // 作品カードの登場アニメーションを出すかどうかの判定に使う（戻る・進むなら "traverse"）
@@ -51,6 +54,7 @@ const ogImageUrl = new URL(ogImage, Astro.url).href
       <slot />
     </main>
     <Footer />
+    <HairWipe />
   </body>
 </html>
 

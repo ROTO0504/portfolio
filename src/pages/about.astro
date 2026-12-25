@@ -1,5 +1,6 @@
 ---
 import Layout from "@/layouts/Layout.astro"
+import Character from "@/components/Character.astro"
 import { SectionTitle } from "@/components/SectionTitle"
 import { ShowreelCard } from "@/components/ShowreelCard"
 import logs from "@/data/logs.json"
@@ -13,7 +14,10 @@ const skills = [
 <Layout title="About" description="ROTO - Video / Motion Graphics / Web">
   <div class="container">
     <section class="intro">
-      <SectionTitle client:load title="About" as="h1" />
+      <div class="intro-head">
+        <SectionTitle client:load title="About" as="h1" />
+        <Character motion="watch" class="portrait" />
+      </div>
       <div class="intro-text">
         <p>Web制作をしています。フロントエンドからバックエンド、インフラまで一貫した開発が得意です。</p>
         <p>
@@ -74,6 +78,11 @@ const skills = [
 
   .intro {
     padding-top: 64px;
+  }
+
+  .intro-head :global(.portrait) {
+    width: min(100%, 280px);
+    margin-top: 40px;
   }
 
   .intro-text > p {
@@ -157,6 +166,17 @@ const skills = [
 
     .intro {
       padding-top: 40px;
+    }
+
+    .intro-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .intro-head :global(.portrait) {
+      width: 120px;
+      margin-top: 0;
     }
 
     .intro-text > p {
