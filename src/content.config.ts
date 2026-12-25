@@ -7,6 +7,10 @@ const works = defineCollection({
     title: z.string(),
     description: z.string().default(""),
     eyecatch: z.string(),
+    // 一覧のカード用の画像。省略すると eyecatch を使う
+    thumbnail: z.string().optional(),
+    // 切り抜くときに残したい位置（CSS の object-position）
+    focus: z.string().optional(),
     type: z.enum(["web", "mobile", "video"]).default("video"),
     category: z.string().nullable().default(null),
     year: z.number(),

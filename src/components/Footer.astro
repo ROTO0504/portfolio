@@ -1,0 +1,144 @@
+---
+import Character from "@/components/Character.astro"
+
+// ページの終わりが、そのままキャラクターの髪と顔になる
+const isContact = Astro.url.pathname.startsWith("/contact")
+
+// 髪のふち。ロゴと同じく、大きさの違う円を不揃いに並べる
+const curls = [
+  [10, 128, 104], [186, 106, 100], [372, 134, 112], [566, 104, 102], [748, 126, 98],
+  [930, 108, 106], [1116, 136, 110], [1304, 106, 100], [1490, 128, 108],
+]
+---
+
+<footer class:list={["footer", { "hair-only": isContact }]} transition:animate="none">
+  <svg class="curls" data-curls viewBox="0 0 1500 120" aria-hidden="true">
+    {curls.map(([cx, cy, r]) => <circle cx={cx} cy={cy} r={r} />)}
+  </svg>
+
+  <div class="container">
+    {
+      !isContact && (
+        <a href="/contact" class="cta">
+          <span>お仕事のご相談・ご依頼は</span><span>こちらから</span>
+        </a>
+      )
+    }
+    <div class="links">
+      {!isContact && <a href="mailto:contact@roto.work">contact@roto.work</a>}
+      <a href="https://www.youtube.com/@roto_works" target="_blank" rel="noopener noreferrer">YouTube</a>
+      <a href="https://x.com/ROTO_and" target="_blank" rel="noopener noreferrer">X</a>
+      <small class="copy">&copy; {new Date().getFullYear()} ROTO Works</small>
+    </div>
+  </div>
+
+  {/* Contact には本文にキャラクターがいるので、髪だけにする */}
+  {!isContact && <Character motion="peek" crop="-60 56 320 74" class="face" />}
+</footer>
+
+<script>
+  import { setupCurls } from "@/lib/curls"
+
+  let controller: AbortController | null = null
+  document.addEventListener("astro:page-load", () => {
+    controller?.abort()
+    controller = new AbortController()
+    setupCurls(controller.signal)
+  })
+</script>
+
+<style>
+  .footer {
+    position: relative;
+    margin-top: 240px;
+    background-color: var(--color-green);
+    overflow-x: clip;
+  }
+
+  .hair-only {
+    padding-bottom: 40px;
+  }
+
+  .curls {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% - 1px);
+    width: max(100%, 960px);
+    transform: translateX(-50%);
+    fill: var(--color-green);
+    overflow: visible;
+    /* 房が上に跳ねる分だけ残し、下は文字に重ならないよう切る */
+    clip-path: inset(-40px 0 0);
+  }
+
+  .cta {
+    display: block;
+    width: fit-content;
+    padding-top: 24px;
+    font-size: clamp(28px, 5vw, 56px);
+    font-weight: 700;
+    line-height: 1.4;
+    text-decoration: underline;
+    text-decoration-thickness: 5px;
+    text-decoration-color: transparent;
+    text-underline-offset: 8px;
+    transition: text-decoration-color 0.25s ease;
+  }
+
+  .cta span {
+    display: inline-block;
+  }
+
+  .cta:hover {
+    text-decoration-color: var(--color-ink);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 24px;
+    margin-top: 24px;
+    font-size: 16px;
+  }
+
+  .links a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .links a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  .copy {
+    margin-left: auto;
+    font-size: 14px;
+  }
+
+  .footer :global(.face) {
+    width: max(100%, 960px);
+    margin-top: 24px;
+    margin-left: 50%;
+    transform: translateX(-50%);
+    overflow: hidden;
+  }
+
+  @media (max-width: 599px) {
+    .footer {
+      margin-top: 160px;
+    }
+
+    .copy {
+      width: 100%;
+      margin: 8px 0 0;
+    }
+
+    .footer :global(.face) {
+      width: 640px;
+    }
+  }
+</style>

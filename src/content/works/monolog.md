@@ -2,6 +2,7 @@
 title: "Monolog"
 description: "時間と気持ちを記録し、端末内の AI で振り返る iOS / Android アプリ"
 eyecatch: "/images/monolog/eyecatch.png"
+thumbnail: "/images/monolog/thumb.webp"
 type: "mobile"
 category: "アプリ開発"
 year: 2026

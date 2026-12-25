@@ -1,0 +1,92 @@
+---
+// ページを移るとき、髪が下から画面を覆い、上へ抜けていく
+const curls = [
+  [10, 128, 104], [186, 106, 100], [372, 134, 112], [566, 104, 102], [748, 126, 98],
+  [930, 108, 106], [1116, 136, 110], [1304, 106, 100], [1490, 128, 108],
+]
+---
+
+<div class="wipe" data-wipe aria-hidden="true" transition:persist="hair-wipe">
+  <svg class="edge top" viewBox="0 0 1500 120">{curls.map(([cx, cy, r]) => <circle cx={cx} cy={cy} r={r} />)}</svg>
+  <div class="fill"></div>
+  <svg class="edge bottom" viewBox="0 0 1500 120">{curls.map(([cx, cy, r]) => <circle cx={cx} cy={cy} r={r} />)}</svg>
+</div>
+
+<script>
+  import gsap from "gsap"
+
+  // 作品のページは画像がつながる切り替えを使うので、対象はこの4ページの間だけ
+  const PAGES = ["/", "/works", "/about", "/contact"]
+  const normalize = (path: string) => path.replace(/\/$/, "") || "/"
+  let covering = false
+
+  const wipe = () => document.querySelector<HTMLElement>("[data-wipe]")
+
+  document.addEventListener("astro:before-preparation", (e) => {
+    const el = wipe()
+    if (
+      !el ||
+      e.navigationType === "traverse" ||
+      !PAGES.includes(normalize(e.from.pathname)) ||
+      !PAGES.includes(normalize(e.to.pathname)) ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return
+    covering = true
+    const load = e.loader
+    e.loader = async () => {
+      gsap.killTweensOf(el)
+      gsap.set(el, { visibility: "visible" })
+      const cover = gsap.fromTo(el, { yPercent: 100 }, { yPercent: 0, duration: 0.5, ease: "power3.inOut" })
+      await Promise.all([load(), cover])
+    }
+  })
+
+  // 覆っている間に入れ替えるので、標準のフェードは要らない
+  document.addEventListener("astro:before-swap", (e) => {
+    if (!covering) return
+    // 途中でやめると ready が reject されるので、エラーとして出ないよう受けておく
+    e.viewTransition.ready?.catch(() => {})
+    e.viewTransition.skipTransition()
+  })
+
+  document.addEventListener("astro:after-swap", () => {
+    const el = wipe()
+    if (!covering || !el) return
+    covering = false
+    gsap.to(el, { yPercent: -100, duration: 0.6, delay: 0.05, ease: "power3.inOut", onComplete: () => { gsap.set(el, { visibility: "hidden" }) } })
+  })
+</script>
+
+<style>
+  .wipe {
+    --edge: calc(max(100vw, 960px) * 0.08);
+    position: fixed;
+    z-index: 200;
+    inset: calc(var(--edge) * -1) 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .edge {
+    flex: none;
+    width: max(100vw, 960px);
+    height: var(--edge);
+    fill: var(--color-green);
+  }
+
+  .bottom {
+    transform: scaleY(-1);
+  }
+
+  .fill {
+    flex: 1;
+    width: 100%;
+    margin: -1px 0;
+    background-color: var(--color-green);
+  }
+</style>

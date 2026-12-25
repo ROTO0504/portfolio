@@ -1,0 +1,33 @@
+---
+import Layout from "@/layouts/Layout.astro"
+import Character from "@/components/Character.astro"
+
+Astro.response.status = 404
+---
+
+<Layout title="ページが見つかりません">
+  <section class="container not-found">
+    <Character motion="look" class="not-found-character" />
+    <h1 class="section-title">ページが見つかりません</h1>
+    <p>URLが変わったか、ページがなくなった可能性があります。</p>
+    <a href="/works" class="button">作品一覧へ</a>
+  </section>
+</Layout>
+
+<style>
+  .not-found {
+    display: grid;
+    justify-items: start;
+    gap: 16px;
+    padding-top: 64px;
+  }
+
+  .not-found :global(.not-found-character) {
+    width: 240px;
+    margin-bottom: 24px;
+  }
+
+  .not-found .button {
+    margin-top: 16px;
+  }
+</style>

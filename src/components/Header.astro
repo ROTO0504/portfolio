@@ -1,0 +1,115 @@
+---
+import Character from "@/components/Character.astro"
+
+const navItems = [
+  { href: "/works", label: "Works" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+]
+const { pathname } = Astro.url
+---
+
+<header class="header" transition:animate="none">
+  <div class="container inner">
+    <a href="/" class="logo" aria-label="ROTO トップページ">
+      <Character class="logo-mark" />
+      <span class="logo-text">ROTO</span>
+    </a>
+    <nav class="nav" aria-label="メイン">
+      {
+        navItems.map((item) => (
+          <a href={item.href} class="nav-link" aria-current={pathname.startsWith(item.href) ? "page" : undefined}>
+            <span>{item.label}</span>
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background-color: var(--color-bg);
+  }
+
+  .inner {
+    height: var(--header-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .logo :global(.logo-mark) {
+    width: 44px;
+    height: 44px;
+  }
+
+  .logo-text {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .nav {
+    display: flex;
+    gap: 16px;
+    margin-right: -8px;
+  }
+
+  .nav-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 8px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  /* 現在地と触れているリンクには、ロゴの線と同じ丸い端の下線を引く */
+  .nav-link span {
+    position: relative;
+  }
+
+  .nav-link span::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 4px;
+    border-radius: 4px;
+    background-color: var(--color-green);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s var(--ease-out-expo);
+  }
+
+  .nav-link:hover span::after,
+  .nav-link[aria-current="page"] span::after {
+    transform: scaleX(1);
+  }
+
+  @media (max-width: 599px) {
+    .nav {
+      gap: 0;
+    }
+
+    .nav-link {
+      font-size: 14px;
+    }
+
+    .logo-text {
+      font-size: 16px;
+    }
+  }
+</style>

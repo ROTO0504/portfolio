@@ -1,82 +1,67 @@
 ---
 import Layout from "@/layouts/Layout.astro"
+import Character from "@/components/Character.astro"
 import { SectionTitle } from "@/components/SectionTitle"
 import { ShowreelCard } from "@/components/ShowreelCard"
-import logsData from "@/data/logs.json"
+import logs from "@/data/logs.json"
 
-const logs = logsData
+const skills = [
+  { title: "Web", items: ["TypeScript", "React", "Nuxt / Vue", "Astro"] },
+  { title: "Video / Motion", items: ["After Effects", "Blender", "DaVinci Resolve", "Illustrator"] },
+]
 ---
 
 <Layout title="About" description="ROTO - Video / Motion Graphics / Web">
   <div class="container">
-    <section class="section">
-      <SectionTitle client:visible title="About" />
-
-      <div class="about-grid">
-        <div class="about-main">
-          <p class="about-text">
-            Web制作をしています。フロントエンドからバックエンド、インフラまで一貫した開発が得意です。
-          </p>
-          <p class="about-text">
-            以前はモーショングラフィックス・映像制作にも取り組んでおり、映像で培った視覚的な表現力をWebにも活かしています。
-          </p>
-
-          <div class="skills">
-            <h3 class="skills-title">Skills</h3>
-
-            <h4 class="skills-category">Web</h4>
-            <div class="skill-tags">
-              <span class="skill-tag">TypeScript</span>
-              <span class="skill-tag">React</span>
-              <span class="skill-tag">Nuxt / Vue</span>
-              <span class="skill-tag">Astro</span>
-            </div>
-
-            <h4 class="skills-category">Video / Motion</h4>
-            <div class="skill-tags">
-              <span class="skill-tag">After Effects</span>
-              <span class="skill-tag">Blender</span>
-              <span class="skill-tag">DaVinci Resolve</span>
-              <span class="skill-tag">Illustrator</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="about-side">
-          <div class="showreel">
-            <ShowreelCard client:visible />
-          </div>
-        </div>
+    <section class="intro">
+      <div class="intro-head">
+        <SectionTitle client:load title="About" as="h1" />
+        <Character motion="watch" class="portrait" />
       </div>
+      <div class="intro-text">
+        <p>Web制作をしています。フロントエンドからバックエンド、インフラまで一貫した開発が得意です。</p>
+        <p>
+          以前はモーショングラフィックス・映像制作にも取り組んでおり、映像で培った視覚的な表現力をWebにも活かしています。
+        </p>
+        <dl class="skills">
+          {
+            skills.map((s) => (
+              <div>
+                <dt>{s.title}</dt>
+                {s.items.map((item) => <dd>{item}</dd>)}
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </section>
+
+    <section class="showreel">
+      <ShowreelCard client:visible />
     </section>
 
     {
       logs.length > 0 && (
-        <section class="section timeline-section">
-          <h2 class="timeline-title">Timeline</h2>
-          <div class="timeline">
+        <section class="timeline">
+          <h2>Timeline</h2>
+          <ol>
             {logs.map((log) => (
-              <div class="timeline-item">
-                <div class="timeline-date">
-                  {new Date(log.date).toLocaleDateString("ja-JP", {
-                    year: "numeric",
-                    month: "short",
-                  })}
-                </div>
-                <div class="timeline-content">
-                  <h3 class="timeline-item-title">{log.title}</h3>
-                  {log.content && (
-                    <p class="timeline-desc">{log.content}</p>
-                  )}
+              <li>
+                <time datetime={log.date.slice(0, 7)}>
+                  {new Date(log.date).toLocaleDateString("ja-JP", { year: "numeric", month: "short" })}
+                </time>
+                <div>
+                  <h3>{log.title}</h3>
+                  {log.content && <p>{log.content}</p>}
                   {log.url && (
-                    <a href={log.url} target="_blank" rel="noopener noreferrer" class="timeline-link">
-                      詳細を見る →
+                    <a href={log.url} target="_blank" rel="noopener noreferrer" class="text-link">
+                      詳細を見る
                     </a>
                   )}
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ol>
         </section>
       )
     }
@@ -84,204 +69,129 @@ const logs = logsData
 </Layout>
 
 <style>
-  .section {
-    padding-top: 80px;
-  }
-
-  .about-grid {
+  .intro,
+  .timeline {
     display: grid;
-    grid-template-columns: 1fr 360px;
-    gap: 64px;
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 24px 32px;
   }
 
-  .about-text {
-    font-size: 15px;
-    line-height: 2;
-    color: var(--color-text-secondary);
-    margin-bottom: 8px;
+  .intro {
+    padding-top: 64px;
   }
 
-  .skills {
+  .intro-head :global(.portrait) {
+    width: min(100%, 280px);
     margin-top: 40px;
   }
 
-  .skills-title {
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--color-text-secondary);
-    margin-bottom: 20px;
+  .intro-text > p {
+    max-width: 36em;
+    font-size: 20px;
   }
 
-  .skills-category {
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-text-secondary);
-    margin-bottom: 10px;
+  .intro-text > p + p {
     margin-top: 16px;
   }
 
-  .skills-category:first-of-type {
-    margin-top: 0;
+  .skills {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+    margin-top: 48px;
   }
 
-  .skill-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .skill-tag {
-    font-size: 13px;
-    padding: 6px 14px;
-    border-radius: 100px;
-    border: 1px solid var(--color-border);
-    color: var(--color-text-secondary);
-    transition: all 0.2s;
-  }
-
-  .skill-tag:hover {
-    border-color: var(--color-text);
-    color: var(--color-text);
+  .skills dt {
+    margin-bottom: 8px;
+    font-weight: 700;
   }
 
   .showreel {
-    position: sticky;
-    top: 96px;
-  }
-
-  .reel-link {
-    display: block;
-    border-radius: 12px;
-    overflow: hidden;
-    text-decoration: none;
-    color: inherit;
-    border: 1px solid var(--color-border);
-    transition: transform 0.3s var(--ease-out-expo), box-shadow 0.3s;
-  }
-
-  .reel-link:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
-  }
-
-  .reel-thumb {
-    aspect-ratio: 16 / 9;
-    background: var(--color-dark);
-    position: relative;
-    overflow: hidden;
-  }
-
-  .reel-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.4s var(--ease-out-expo);
-  }
-
-  .reel-link:hover .reel-img {
-    transform: scale(1.03);
-  }
-
-  .reel-play {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(0, 0, 0, 0.3);
-    transition: background 0.3s;
-  }
-
-  .reel-link:hover .reel-play {
-    background: rgba(0, 0, 0, 0.15);
-  }
-
-  .reel-label {
-    display: block;
-    padding: 14px 16px;
-    font-size: 14px;
-    font-weight: 600;
-  }
-
-  .timeline-section {
     margin-top: 80px;
-    padding-top: 64px;
-    border-top: 1px solid var(--color-border);
   }
 
-  .timeline-title {
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--color-text-secondary);
-    margin-bottom: 32px;
+  .showreel :global(.showreel-thumb) {
+    aspect-ratio: 16 / 9;
+  }
+
+  .showreel :global(.showreel-caption) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-top: 16px;
+  }
+
+  .showreel :global(.showreel-caption h2),
+  .timeline h2 {
+    font-size: 24px;
   }
 
   .timeline {
-    display: flex;
-    flex-direction: column;
+    margin-top: 80px;
   }
 
-  .timeline-item {
+  .timeline ol {
     display: grid;
-    grid-template-columns: 140px 1fr;
-    gap: 24px;
-    padding: 20px 0;
-    border-top: 1px solid var(--color-border);
+    gap: 40px;
+    list-style: none;
   }
 
-  .timeline-date {
-    font-size: 13px;
+  .timeline li {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 4px 24px;
+  }
+
+  .timeline time {
     color: var(--color-text-secondary);
-    padding-top: 2px;
   }
 
-  .timeline-item-title {
-    font-size: 15px;
-    font-weight: 600;
-    line-height: 1.5;
+  .timeline h3 {
+    font-size: 16px;
+    line-height: 1.8;
   }
 
-  .timeline-desc {
-    font-size: 14px;
-    color: var(--color-text-secondary);
-    margin-top: 4px;
-    line-height: 1.6;
-  }
-
-  .timeline-link {
+  .timeline li a {
     display: inline-block;
-    margin-top: 8px;
-    font-size: 13px;
-    color: var(--color-accent);
-    text-decoration: none;
-    font-weight: 500;
-    transition: opacity 0.2s;
+    margin-top: 4px;
   }
 
-  .timeline-link:hover {
-    opacity: 0.7;
+  @media (max-width: 839px) {
+    .intro,
+    .timeline {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .intro {
+      padding-top: 40px;
+    }
+
+    .intro-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .intro-head :global(.portrait) {
+      width: 120px;
+      margin-top: 0;
+    }
+
+    .intro-text > p {
+      font-size: 16px;
+    }
+
+    .showreel,
+    .timeline {
+      margin-top: 64px;
+    }
   }
 
-  @media (max-width: 768px) {
-    .about-grid {
-      grid-template-columns: 1fr;
-      gap: 40px;
-    }
-
-    .showreel {
-      position: static;
-    }
-
-    .timeline-item {
-      grid-template-columns: 1fr;
-      gap: 4px;
+  @media (max-width: 599px) {
+    .timeline li {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

@@ -1,0 +1,131 @@
+---
+/**
+ * ロゴのキャラクター。目は「開き・ジト目・閉じ」の3つを重ねておき、data-eye の値で切り替える。
+ * 動きは src/lib/character.ts が付ける（スクリプトなしでも静止画のロゴとして表示される）。
+ */
+import type { CharacterMotion } from "@/lib/character"
+
+type Props = {
+  motion?: CharacterMotion
+  // 一部だけを見せるときの viewBox
+  crop?: string
+  // true のときは、髪・線・目の順に組み上がって登場する
+  intro?: boolean
+  // 省略すると装飾として扱い、読み上げの対象から外す
+  label?: string
+  class?: string
+}
+
+const { motion = "still", crop, intro, label, class: className } = Astro.props
+---
+
+<svg
+  class:list={["character", className]}
+  viewBox={crop ?? "0 0 199.46 197.52"}
+  data-character={motion}
+  data-intro={intro || undefined}
+  role={label ? "img" : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : "true"}
+>
+  <g data-part="body">
+    <g data-part="head">
+      <ellipse class="skin" cx="84.56" cy="173.21" rx="19.69" ry="32.2" transform="translate(-107.61 188.25) rotate(-68.45)"></ellipse>
+      <g class="hair">
+        <path data-puff d="M124.97,40.16c.42,13.04-10.38,25.16-24.14,27.06-13.75,1.9-25.25-7.13-25.67-20.17s10.38-25.16,24.14-27.06c13.75-1.9,25.25,7.13,25.67,20.17Z"></path>
+        <circle data-puff cx="27" cy="100.48" r="27"></circle>
+        <circle data-puff cx="35.32" cy="61.04" r="27"></circle>
+        <circle data-puff cx="69.5" cy="36.18" r="27"></circle>
+        <circle data-puff cx="114.87" cy="27" r="27"></circle>
+        <circle data-puff cx="155.18" cy="35.36" r="27"></circle>
+        <circle data-puff cx="172.46" cy="61.2" r="27"></circle>
+        <path data-lump d="M65.67,93.15c7.84,12.68,7.65,59.7-7.15,57.86-10.04-1.24-24.98-10.34-31.77-22.03-9.33-16.04-10.05-18.47-12.26-38.67-1.62-14.82,43.33-9.84,51.18,2.84Z"></path>
+      </g>
+      <path class="skin" d="M184.44,102.18c2.46,5.55,1.86,30.64-11.59,47.77-11.29,14.36-32.71,21.18-48.76,22.25-23.27,1.56-57.73,1.1-75.93-31.32-6.42-11.44-17.08-12.45-17.71-21.83-1.86-27.72,50.52-56.91,85.69-59.27,35.17-2.36,57.44,17.9,68.3,42.39Z"></path>
+      <path class="line" d="M172.75,86.17c17.66,15.32,17.86,52.1-7.06,70.2-22.69,16.49-53.71,17.61-77.03,13.23"></path>
+      <g class="hair">
+        <circle data-puff cx="152.86" cy="55.13" r="22.03"></circle>
+        <circle data-puff cx="113.76" cy="57.38" r="22.03"></circle>
+        <circle data-puff cx="75.73" cy="65.63" r="22.03"></circle>
+        <circle data-puff cx="42.5" cy="79.37" r="22.03"></circle>
+      </g>
+      <path class="ink" data-ear d="M56.4,106.1c-5.79-8.94-20.57-10.59-25.77-.18-3.42,6.86-3.3,15.17.65,21.79,3.53,5.92,9.44,10.01,15.58,12.86,1.22.57,2.69.35,3.42-.9.63-1.08.33-2.85-.9-3.42-4.7-2.18-9.62-5.26-12.6-9.28-.58-.78-1.11-1.61-1.57-2.46-.57-1.04-.73-1.41-1.05-2.31-.28-.79-.51-1.61-.68-2.43-.09-.43-.17-.87-.23-1.3.08.61,0-.1-.01-.19-.02-.21-.04-.42-.05-.63-.05-.82-.05-1.64,0-2.46.02-.33.05-.66.08-.98.01-.12.11-.78,0-.1.04-.25.08-.5.12-.75.24-1.32.62-2.59,1.08-3.85.05-.15.12-.29.17-.44-.25.63-.11.26-.04.11.11-.24.22-.48.34-.72.23-.46.48-.91.76-1.35.94-1.48,2.37-2.52,3.96-3.01,4.37-1.36,9.8.49,12.41,4.54,1.74,2.69,6.07.19,4.32-2.52h0Z"></path>
+      <path class="line" d="M113.22,172.34c2.26,4.34,2.85,8.78,1.3,12.7-3.99,10.12-20.64,13.02-37.18,6.49-9.02-3.56-16.15-9.2-20.12-15.23"></path>
+      <g data-part="eyes">
+        <g data-eye="open" data-side="left">
+          <path class="eye open" d="M118.51,101.33c.64,3.47,1.49,11.96,2,15.85"></path>
+          <g class="lid">
+            <path class="eye brow" d="M125.19,106.43c-4.13.24-10.13.48-13.65.83"></path>
+            <path class="eye" d="M121.87,109.13c0,.19.81,4.75.45,8.23"></path>
+          </g>
+          <path class="eye closed" d="M125.83,113.42c-4.13.24-10.13.48-13.65.83"></path>
+        </g>
+        <g data-eye="open" data-side="right">
+          <path class="eye open" d="M146.76,98.82c.64,3.47,1.87,12.05,2,15.85"></path>
+          <g class="lid">
+            <path class="eye brow" d="M161.12,105.25c-4.13.24-10.13.48-13.65.83"></path>
+            <path class="eye" d="M157.1,108.23c0,.19.52,5.33.45,8.23"></path>
+          </g>
+          <path class="eye closed" d="M161.75,112.24c-4.13.24-10.13.48-13.65.83"></path>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>
+
+<script>
+  import { setupCharacters } from "@/lib/character"
+
+  let controller: AbortController | null = null
+  document.addEventListener("astro:page-load", () => {
+    // 前のページで付けたリスナーとアニメーションを片付ける
+    controller?.abort()
+    controller = new AbortController()
+    setupCharacters(controller.signal)
+  })
+</script>
+
+<style>
+  .character {
+    display: block;
+    overflow: visible;
+  }
+
+  .hair {
+    fill: var(--color-green);
+  }
+
+  .skin {
+    fill: var(--color-white);
+  }
+
+  .ink {
+    fill: var(--color-ink);
+  }
+
+  .line,
+  .eye {
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-linecap: round;
+    stroke-miterlimit: 10;
+  }
+
+  .line {
+    stroke-width: 5px;
+  }
+
+  .eye {
+    stroke-width: 10px;
+  }
+
+  .brow {
+    stroke-width: 8px;
+  }
+
+  [data-eye="open"] > :not(.open),
+  [data-eye="lid"] > :not(.lid),
+  [data-eye="closed"] > :not(.closed) {
+    display: none;
+  }
+</style>

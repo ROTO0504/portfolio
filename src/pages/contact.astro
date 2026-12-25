@@ -1,26 +1,56 @@
 ---
 import Layout from "@/layouts/Layout.astro"
+import Character from "@/components/Character.astro"
 import { SectionTitle } from "@/components/SectionTitle"
-import { ContactSection } from "@/components/ContactForm"
 ---
 
 <Layout title="Contact" description="お問い合わせ - ROTO Works">
-  <div class="container">
-    <section class="section">
-      <SectionTitle client:visible title="Contact" />
-      <ContactSection client:visible />
-    </section>
-  </div>
+  <section class="container contact">
+    <div>
+      <SectionTitle client:load title="Contact" as="h1" />
+      <p class="lead">映像制作・モーショングラフィックス・Web制作のご相談はお気軽にどうぞ。</p>
+      <a href="mailto:contact@roto.work" class="email text-link">contact@roto.work</a>
+    </div>
+    <Character motion="runrun" class="contact-character" />
+  </section>
 </Layout>
 
 <style>
-  .section {
-    padding-top: 80px;
+  .contact {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: center;
+    gap: 40px;
+    padding-top: 64px;
   }
 
-  @media (max-width: 768px) {
-    .section {
-      padding-top: 48px;
+  .lead {
+    margin-top: 16px;
+  }
+
+  .email {
+    display: inline-block;
+    min-height: 44px;
+    margin-top: 40px;
+    font-size: clamp(28px, 5vw, 56px);
+    font-weight: 700;
+    line-height: 1.4;
+    text-decoration-thickness: 5px;
+    text-underline-offset: 8px;
+  }
+
+  .contact :global(.contact-character) {
+    width: 100%;
+  }
+
+  @media (max-width: 839px) {
+    .contact {
+      grid-template-columns: minmax(0, 1fr);
+      padding-top: 40px;
+    }
+
+    .contact :global(.contact-character) {
+      width: 200px;
     }
   }
 </style>
