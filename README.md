@@ -7,6 +7,7 @@ ROTO のポートフォリオサイト。Astro + React で構築し、Cloudflare
 ![アーキテクチャ図](docs/architecture.svg)
 
 - `main` への push で GitHub Actions が `bun install` → `astro build` → `wrangler deploy` を実行
+- PR を出すと、本番に影響しないプレビュー URL（`pr-<番号>-portfolio.….workers.dev`）を作る
 - Cloudflare Workers 上で Astro を SSR 実行し、ビルド成果物（`dist/`）を Static Assets として配信
 - セッションは Workers KV（`SESSION`）、動画は R2（`portfolio`）の公開 URL から配信
 - 作品データは `src/content/works/*.md`（Astro Content Collections）
