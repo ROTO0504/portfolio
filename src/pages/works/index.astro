@@ -2,7 +2,7 @@
 import Layout from "@/layouts/Layout.astro"
 import { WorkGrid } from "@/components/WorkCard"
 import { SectionTitle } from "@/components/SectionTitle"
-import { BoothSection } from "@/components/BoothSection"
+import { BoothList } from "@/components/BoothSection"
 import { getWorks } from "@/lib/works"
 
 let works: Awaited<ReturnType<typeof getWorks>> = []
@@ -13,174 +13,124 @@ try {
 const webWorks = works.filter((w) => w.type === "web")
 const mobileWorks = works.filter((w) => w.type === "mobile")
 const videoWorks = works.filter((w) => w.type === "video")
-const downloadCount = 1
+
+// 映像は点数が多いので、3列で小さく並べる
+const sections = [
+  { id: "web", title: "Web", works: webWorks, dense: false },
+  { id: "mobile", title: "Mobile", works: mobileWorks, dense: false },
+  { id: "video", title: "Video / Motion", works: videoWorks, dense: true },
+].filter((s) => s.works.length > 0)
 ---
 
 <Layout title="Works" description="ROTO Works - Portfolio">
   <div class="container">
-    <section class="section">
-      <div class="section-header">
-        <SectionTitle client:visible title="Works" sub="制作実績" />
-        <nav class="section-nav">
-        {webWorks.length > 0 && (
-          <a href="#web" class="section-nav-item">
-            <span class="section-nav-label">Web</span>
-            <span class="section-nav-count">{webWorks.length}</span>
-          </a>
-        )}
-        {mobileWorks.length > 0 && (
-          <a href="#mobile" class="section-nav-item">
-            <span class="section-nav-label">Mobile</span>
-            <span class="section-nav-count">{mobileWorks.length}</span>
-          </a>
-        )}
-        {videoWorks.length > 0 && (
-          <a href="#video" class="section-nav-item">
-            <span class="section-nav-label">Video / Motion</span>
-            <span class="section-nav-count">{videoWorks.length}</span>
-          </a>
-        )}
-        <a href="#downloads" class="section-nav-item">
-          <span class="section-nav-label">Downloads</span>
-          <span class="section-nav-count">{downloadCount}</span>
-        </a>
-        </nav>
-      </div>
+    <header class="page-head">
+      <SectionTitle client:load title="Works" as="h1" />
+      <nav class="section-nav" aria-label="作品の種類">
+        {sections.map((s) => <a href={`#${s.id}`} class="section-nav-item">{s.title}</a>)}
+        <a href="#downloads" class="section-nav-item">Downloads</a>
+      </nav>
+    </header>
 
-      {webWorks.length > 0 && (
-        <div id="web" class="works-section">
-          <h3 class="works-section-title">Web</h3>
-          <WorkGrid client:visible works={webWorks} />
-        </div>
-      )}
+    {
+      sections.map((s) => (
+        <section id={s.id} class="works-section">
+          <h2 class="works-section-title">{s.title}</h2>
+          <WorkGrid client:visible works={s.works} dense={s.dense} />
+        </section>
+      ))
+    }
 
-      {mobileWorks.length > 0 && (
-        <div id="mobile" class="works-section">
-          <h3 class="works-section-title">Mobile</h3>
-          <WorkGrid client:visible works={mobileWorks} />
-        </div>
-      )}
-
-      {videoWorks.length > 0 && (
-        <div id="video" class="works-section">
-          <h3 class="works-section-title">Video / Motion</h3>
-          <WorkGrid client:visible works={videoWorks} />
-        </div>
-      )}
-    </section>
-
-    <section id="downloads" class="section booth-section">
-      <BoothSection client:visible />
+    <section id="downloads" class="works-section">
+      <h2 class="works-section-title">Downloads</h2>
+      <p class="works-section-lead">クリエイター向けのツール・素材を配布しています</p>
+      <BoothList client:visible />
     </section>
   </div>
 </Layout>
 
 <style>
-  .section {
-    padding-top: 80px;
-  }
-
-  .section-header {
+  .page-head {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    align-items: flex-end;
-    margin-bottom: 48px;
+    gap: 16px 40px;
+    padding-top: 64px;
   }
 
   .section-nav {
     display: flex;
-    gap: 8px;
     flex-wrap: wrap;
-    margin-bottom: 52px;
+    gap: 8px;
   }
 
   .section-nav-item {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 16px;
-    border-radius: 100px;
-    border: 1px solid var(--color-border);
-    text-decoration: none;
-    color: var(--color-text);
-    font-size: 13px;
-    font-weight: 500;
-    transition: all 0.2s;
-    scroll-behavior: smooth;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-bg-subtle);
+    font-weight: 700;
+    transition: background-color 0.2s ease;
   }
 
   .section-nav-item:hover {
-    border-color: var(--color-text);
-    background-color: var(--color-text);
-    color: var(--color-white);
-  }
-
-  .section-nav-item:hover .section-nav-count {
-    background-color: rgba(255, 255, 255, 0.2);
-    color: var(--color-white);
-  }
-
-  .section-nav-count {
-    font-size: 11px;
-    font-weight: 600;
-    padding: 2px 8px;
-    border-radius: 100px;
-    background-color: var(--color-bg-subtle);
-    color: var(--color-text-secondary);
-    transition: all 0.2s;
+    background-color: var(--color-green);
   }
 
   .works-section {
-    margin-bottom: 64px;
-    scroll-margin-top: 80px;
+    margin-top: 80px;
+    scroll-margin-top: calc(var(--header-height) + 24px);
   }
 
-  .works-section:last-child {
-    margin-bottom: 0;
+  .page-head + .works-section {
+    margin-top: 64px;
   }
 
   .works-section-title {
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--color-text-secondary);
     margin-bottom: 24px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--color-border);
+    font-size: 24px;
+    font-weight: 700;
   }
 
-  .booth-section {
-    margin-top: 80px;
-    padding-top: 64px;
-    border-top: 1px solid var(--color-border);
-    scroll-margin-top: 80px;
+  .works-section-lead {
+    margin: -16px 0 24px;
   }
 
-  @media (max-width: 768px) {
-    .section {
-      padding-top: 48px;
-    }
+  .works-section :global(.booth-card) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 24px 32px;
+  }
 
-    .section-header {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 16px;
-      margin-bottom: 32px;
-    }
+  .works-section :global(.booth-link) {
+    display: block;
+    aspect-ratio: 16 / 9;
+  }
 
-    .section-nav {
-      margin-bottom: 0;
-      width: 100%;
-    }
+  .works-section :global(.booth-title) {
+    font-size: 20px;
+  }
 
-    .works-section {
-      margin-bottom: 48px;
-    }
+  .works-section :global(.booth-desc) {
+    margin: 8px 0 24px;
+  }
 
-    .booth-section {
-      margin-top: 48px;
+  @media (max-width: 599px) {
+    .page-head {
       padding-top: 40px;
+    }
+
+    .works-section,
+    .page-head + .works-section {
+      margin-top: 48px;
+    }
+
+    .works-section :global(.booth-card) {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

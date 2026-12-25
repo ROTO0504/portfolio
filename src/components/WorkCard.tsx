@@ -12,14 +12,18 @@ type Props = {
   enableViewTransition?: boolean
   // true のときは、ブラウザの戻る・進むで来たときもカードを登場させる
   alwaysReveal?: boolean
+  // true のときは、3列で小さく並べて説明文を省く
+  dense?: boolean
 }
 
 const WorkCardItem = ({
   work,
   enableViewTransition = true,
+  showDescription = true,
 }: {
   work: Work
   enableViewTransition?: boolean
+  showDescription?: boolean
 }) => {
   const { cardRef, videoRef, showVideo, hoverProps, videoProps } = useCardVideo<HTMLAnchorElement>(
     Boolean(work.backgroundMovie),
@@ -30,16 +34,14 @@ const WorkCardItem = ({
       ref={cardRef}
       href={`/works/${work.slug}`}
       className="work-card"
-      style={styles.card}
       {...hoverProps}
     >
-      <div style={styles.imageWrap}>
+      <div className="work-thumb">
         {work.eyecatch && (
           <img
             src={work.eyecatch}
             alt={work.title}
             style={{
-              ...styles.image,
               ...(enableViewTransition ? { viewTransitionName: `work-image-${work.slug}` } : {}),
               opacity: showVideo ? 0 : 1,
             }}
@@ -54,30 +56,24 @@ const WorkCardItem = ({
             playsInline
             preload="none"
             {...videoProps}
-            style={{
-              ...styles.video,
-              opacity: showVideo ? 1 : 0,
-            }}
+            style={{ opacity: showVideo ? 1 : 0 }}
           >
             <source src={work.backgroundMovie} type={WEBM_AV1_TYPE} />
             {work.backgroundMovieMp4 && <source src={work.backgroundMovieMp4} type="video/mp4" />}
           </video>
         )}
       </div>
-      <div style={styles.info}>
-        <div style={styles.meta}>
-          {work.category && (
-            <span style={styles.category}>{work.category}</span>
-          )}
-          <span style={styles.year}>{work.year}</span>
-        </div>
-        <h3 style={styles.title}>{work.title}</h3>
-      </div>
+      <h3 className="work-title">{work.title}</h3>
+      {showDescription && work.description && <p className="work-desc">{work.description}</p>}
+      <p className="work-meta">
+        {work.category && <span>{work.category}</span>}
+        <span>{work.year}</span>
+      </p>
     </a>
   )
 }
 
-export const WorkGrid = ({ works, enableViewTransition = true, alwaysReveal = false }: Props) => {
+export const WorkGrid = ({ works, enableViewTransition = true, alwaysReveal = false, dense = false }: Props) => {
   const gridRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -116,76 +112,15 @@ export const WorkGrid = ({ works, enableViewTransition = true, alwaysReveal = fa
   }, [works, alwaysReveal])
 
   return (
-    <div ref={gridRef} className="work-grid" data-always-reveal={alwaysReveal || undefined} style={styles.grid}>
+    <div ref={gridRef} className="work-grid" data-always-reveal={alwaysReveal || undefined} data-dense={dense || undefined}>
       {works.map((work) => (
         <WorkCardItem
           key={work.slug}
           work={work}
           enableViewTransition={enableViewTransition}
+          showDescription={!dense}
         />
       ))}
     </div>
   )
-}
-
-const styles: Record<string, React.CSSProperties> = {
-  grid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(min(320px, 100%), 1fr))",
-    gap: 24,
-  },
-  card: {
-    textDecoration: "none",
-    color: "inherit",
-    borderRadius: 12,
-    overflow: "hidden",
-    backgroundColor: "var(--color-white)",
-    border: "1px solid var(--color-border)",
-    transition: "transform 0.3s var(--ease-out-expo), box-shadow 0.3s ease",
-  },
-  imageWrap: {
-    aspectRatio: "16 / 10",
-    overflow: "hidden",
-    backgroundColor: "var(--color-bg-subtle)",
-    position: "relative" as const,
-  },
-  image: {
-    width: "100%",
-    height: "100%",
-    objectFit: "cover",
-    transition: "transform 0.4s var(--ease-out-expo), opacity 0.3s ease",
-  },
-  video: {
-    position: "absolute" as const,
-    top: 0,
-    left: 0,
-    width: "100%",
-    height: "100%",
-    objectFit: "cover" as const,
-    transition: "opacity 0.3s ease",
-  },
-  info: {
-    padding: "16px 20px 20px",
-  },
-  meta: {
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-    marginBottom: 8,
-  },
-  category: {
-    fontSize: 12,
-    fontWeight: 600,
-    color: "var(--color-accent)",
-    letterSpacing: "0.03em",
-  },
-  year: {
-    fontSize: 12,
-    color: "var(--color-text-secondary)",
-  },
-  title: {
-    fontSize: 15,
-    fontWeight: 600,
-    lineHeight: 1.5,
-  },
 }

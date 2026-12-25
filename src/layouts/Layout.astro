@@ -1,7 +1,8 @@
 ---
 import "@/styles/global.css"
 import { ClientRouter } from "astro:transitions"
-import { Header } from "@/components/Header"
+import Header from "@/components/Header.astro"
+import Footer from "@/components/Footer.astro"
 
 type Props = {
   title?: string
@@ -12,10 +13,12 @@ type Props = {
 const {
   title = "ROTO Works",
   description = "Video / Motion Graphics / Web — Portfolio of ROTO",
-  ogImage,
+  ogImage = "/og.png",
 } = Astro.props
 
 const pageTitle = title === "ROTO Works" ? title : `${title} | ROTO Works`
+// og:image は絶対 URL でないと読まれないので、サイト内の画像にはドメインを付ける
+const ogImageUrl = new URL(ogImage, Astro.url).href
 ---
 
 <!doctype html>
@@ -23,14 +26,17 @@ const pageTitle = title === "ROTO Works" ? title : `${title} | ROTO Works`
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#ffffff" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={Astro.url.href} />
-    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta property="og:image" content={ogImageUrl} />
     <meta name="twitter:card" content="summary_large_image" />
     <ClientRouter />
     <script is:inline>
@@ -40,22 +46,11 @@ const pageTitle = title === "ROTO Works" ? title : `${title} | ROTO Works`
     </script>
   </head>
   <body>
-    <div transition:persist transition:animate="none">
-      <Header client:load pathname={Astro.url.pathname} />
-    </div>
+    <Header />
     <main>
       <slot />
     </main>
-    <footer class="footer" transition:persist transition:animate="none">
-      <div class="container">
-        <div class="footer-inner">
-          <p class="footer-copy">&copy; {new Date().getFullYear()} ROTO Works</p>
-          <p class="footer-contact">
-            <a href="mailto:contact@roto.work">contact@roto.work</a>
-          </p>
-        </div>
-      </div>
-    </footer>
+    <Footer />
   </body>
 </html>
 
@@ -69,35 +64,3 @@ const pageTitle = title === "ROTO Works" ? title : `${title} | ROTO Works`
     document.documentElement.dataset.nav = navigationType === "traverse" ? "traverse" : "push"
   })
 </script>
-
-<style>
-  .footer {
-    border-top: 1px solid var(--color-border);
-    padding: 40px 0;
-    margin-top: 120px;
-  }
-
-  .footer-inner {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 13px;
-    color: var(--color-text-secondary);
-  }
-
-  .footer-contact a {
-    transition: color 0.2s;
-  }
-
-  .footer-contact a:hover {
-    color: var(--color-accent);
-  }
-
-  @media (max-width: 768px) {
-    .footer-inner {
-      flex-direction: column;
-      gap: 8px;
-      text-align: center;
-    }
-  }
-</style>

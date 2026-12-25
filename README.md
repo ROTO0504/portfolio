@@ -18,10 +18,14 @@ PNG 版: [docs/architecture.png](docs/architecture.png)
 | 分類 | 技術 |
 |---|---|
 | フレームワーク | Astro 6 / React 19 / TypeScript |
-| アニメーション | GSAP / lottie-react |
+| アニメーション | GSAP |
 | ホスティング | Cloudflare Workers（Static Assets / KV / R2） |
 | CI/CD | GitHub Actions + Wrangler |
 | ランタイム | Bun / Node.js（mise で管理） |
+
+## デザイン
+
+デザインの決まりは [DESIGN.md](DESIGN.md) にまとめています。ロゴのキャラクターは `src/components/Character.astro`（SVG）、動きは `src/lib/character.ts` にあります。
 
 ## 開発
 
