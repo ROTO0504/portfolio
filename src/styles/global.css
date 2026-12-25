@@ -193,6 +193,16 @@ button {
   transition: opacity 0.3s ease;
 }
 
+/* 白い画像がページの白に溶けないよう、内側に細い輪郭を付ける */
+.work-thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(35 24 21 / 0.12);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
 .work-title {
   margin-top: 16px;
   font-size: 20px;
