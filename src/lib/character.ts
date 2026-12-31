@@ -88,6 +88,8 @@ const setup = (svg: SVGSVGElement, signal: AbortSignal) => {
   const wink = () =>
     play((tl) => {
       tl.to(head, { rotation: 5, duration: 0.25, ease: "back.out(3)" })
+        // 右に傾く間は体を左に寄せ、髪が画面の右端で切れないようにする（ぐるぐる、うとうとも同じ）
+        .to(body, { x: -5, duration: 0.25 }, 0)
         .call(() => setEyes("open", "closed"), [], 0.05)
         .to(head, { rotation: 5, duration: 0.6 })
         .call(() => setEyes("open"))
@@ -100,7 +102,9 @@ const setup = (svg: SVGSVGElement, signal: AbortSignal) => {
     play((tl) => {
       // 高く跳ぶと、髪がヘッダーに切られ、スマホでは上の文に重なる。高さを抑え、踏み込みを深くして勢いを出す
       tl.to(body, { scaleY: 0.78, scaleX: 1.08, duration: 0.16, ease: "power2.out" })
-        .to(body, { y: -12, scaleY: 1, scaleX: 0.98, duration: 0.26, ease: "power2.out" })
+        // うとうとから起きるときは傾いたまま横に広がるので、踏み込みながら頭を起こす
+        .to(head, { rotation: 0, duration: 0.12, ease: "power2.out" }, 0)
+        .to(body, { x: 0, y: -12, scaleY: 1, scaleX: 0.98, duration: 0.26, ease: "power2.out" })
         .to(head, { rotation: -5, duration: 0.26 }, "<")
         .to(eyes, { y: -5, duration: 0.2 }, "<")
         .to(body, { y: 0, scaleY: 1, scaleX: 1, duration: 0.24, ease: "power2.in" })
@@ -123,6 +127,7 @@ const setup = (svg: SVGSVGElement, signal: AbortSignal) => {
   const swirl = () =>
     play((tl) => {
       const angle = { t: 0 }
+      tl.to(body, { x: -4, duration: 0.25 }, 0)
       tl.to(angle, {
         t: Math.PI * 4,
         duration: 1.8,
@@ -131,7 +136,7 @@ const setup = (svg: SVGSVGElement, signal: AbortSignal) => {
           gsap.set(eyes, { x: Math.sin(angle.t) * 8, y: (Math.cos(angle.t) - 1) * -4 })
           gsap.set(head, { rotation: Math.sin(angle.t) * 5 })
         },
-      })
+      }, 0)
         .call(() => setEyes("lid"))
         .to(head, { duration: 0.6 })
         .call(() => setEyes("closed"))
@@ -143,12 +148,15 @@ const setup = (svg: SVGSVGElement, signal: AbortSignal) => {
       tl.call(() => setEyes("lid"), [], 0.01)
         .to(head, { rotation: 6, duration: 1.6, ease: "sine.in" })
         .to(eyes, { y: 4, duration: 1.6 }, "<")
+        .to(body, { x: -7, duration: 1.6, ease: "sine.in" }, "<")
         .call(() => setEyes("closed"))
         .to(head, { rotation: 11, duration: 1.8, ease: "power1.in" })
+        .to(body, { x: -15, duration: 1.8, ease: "power1.in" }, "<")
         .to(head, { rotation: 9, duration: 1.2, yoyo: true, repeat: 3, ease: "sine.inOut" })
         .call(() => setEyes("open"))
         .to(head, { rotation: -3, duration: 0.18, ease: "power3.out" })
         .to(eyes, { y: -3, duration: 0.18 }, "<")
+        .to(body, { x: 0, duration: 0.5, ease: "power2.out" }, "<")
         .to(head, { duration: 0.6 })
     })
 
