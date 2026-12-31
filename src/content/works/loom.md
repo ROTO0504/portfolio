@@ -2,6 +2,7 @@
 title: "Loom"
 description: "Claude Code のセッションをノードグラフで可視化するデスクトップアプリ"
 eyecatch: "/images/loom/graph-horizontal.png"
+thumbnail: "/images/loom/thumb.webp"
 type: "web"
 category: "個人開発"
 year: 2026

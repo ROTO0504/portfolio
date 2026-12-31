@@ -6,17 +6,23 @@ gsap.registerPlugin(ScrollTrigger)
 
 type Props = {
   title: string
-  sub?: string
+  as?: "h1" | "h2"
 }
 
-export const SectionTitle = ({ title, sub }: Props) => {
-  const ref = useRef<HTMLDivElement>(null)
+export const SectionTitle = ({ title, as: Tag = "h2" }: Props) => {
+  const ref = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
-    if (!ref.current) return
+    const el = ref.current
+    if (!el) return
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      gsap.set(el, { opacity: 1 })
+      return
+    }
 
     gsap.fromTo(
-      ref.current,
+      el,
       { y: 20, opacity: 0, filter: "blur(4px)" },
       {
         y: 0,
@@ -24,37 +30,15 @@ export const SectionTitle = ({ title, sub }: Props) => {
         filter: "blur(0px)",
         duration: 0.8,
         ease: "power3.out",
-        scrollTrigger: {
-          trigger: ref.current,
-          start: "top 90%",
-        },
+        clearProps: "transform,filter",
+        scrollTrigger: { trigger: el, start: "top 90%" },
       },
     )
   }, [])
 
   return (
-    <div ref={ref} style={styles.wrap}>
-      <h2 style={styles.title}>{title}</h2>
-      {sub && <p style={styles.sub}>{sub}</p>}
-    </div>
+    <Tag ref={ref} className="section-title" style={{ opacity: 0 }}>
+      {title}
+    </Tag>
   )
-}
-
-const styles: Record<string, React.CSSProperties> = {
-  wrap: {
-    marginBottom: 48,
-    opacity: 0,
-  },
-  title: {
-    fontSize: "clamp(32px, 5vw, 48px)",
-    fontWeight: 700,
-    letterSpacing: "0.05em",
-    lineHeight: 1.2,
-  },
-  sub: {
-    marginTop: 12,
-    fontSize: 14,
-    color: "var(--color-text-secondary)",
-    letterSpacing: "0.02em",
-  },
 }

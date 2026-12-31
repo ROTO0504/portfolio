@@ -2,6 +2,7 @@
 title: "Monolog 公式サイト"
 description: "アプリ Monolog の紹介サイトと、スマホと同じ記録を扱える Web 版アプリ"
 eyecatch: "/images/monolog-web/eyecatch.png"
+thumbnail: "/images/monolog-web/thumb.webp"
 type: "web"
 category: "Web開発"
 year: 2026

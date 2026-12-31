@@ -1,35 +1,37 @@
-@font-face {
-  font-family: "LINE Seed JP";
-  src: url("/fonts/LINESeedJP_TTF_Rg.ttf") format("truetype");
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "LINE Seed JP";
-  src: url("/fonts/LINESeedJP_TTF_Bd.ttf") format("truetype");
-  font-weight: 700;
-  font-display: swap;
-}
+@import "./fonts.css";
 
 :root {
-  --color-bg: #fafafa;
-  --color-bg-subtle: #f0f0f0;
-  --color-text: #1a1a1a;
-  --color-text-secondary: #6b6b6b;
-  --color-accent: #da2128;
-  --color-border: #e5e5e5;
+  /* ロゴの3色。緑は面と線に使い、白地の文字には使わない（コントラストが足りないため） */
+  --color-green: #78bf62;
+  --color-ink: #231815;
   --color-white: #ffffff;
-  --color-dark: #05091e;
 
-  --font-sans: "LINE Seed JP", "Inter", -apple-system, BlinkMacSystemFont,
-    "Segoe UI", sans-serif;
+  --color-bg: var(--color-white);
+  --color-bg-subtle: #f3f4f1;
+  --color-text: var(--color-ink);
+  --color-text-secondary: #6a6461;
+  --color-border: #dedfda;
+
+  --radius-s: 8px;
+  --radius-m: 16px;
+  --radius-l: 24px;
+  --radius-pill: 999px;
+
+  --font-sans: "LINE Seed JP", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Segoe UI", sans-serif;
   --font-mono: "SF Mono", "Fira Code", monospace;
 
-  --max-width: 1200px;
-  --header-height: 64px;
+  --max-width: 1280px;
+  --gutter: 40px;
+  --header-height: 72px;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (max-width: 839px) {
+  :root {
+    --gutter: 16px;
+    --header-height: 64px;
+  }
 }
 
 *,
@@ -50,13 +52,22 @@ html {
 
 body {
   min-height: 100dvh;
-  line-height: 1.7;
+  font-size: 16px;
+  line-height: 1.8;
   display: flex;
   flex-direction: column;
 }
 
 main {
   flex: 1;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.4;
+  /* 見出しは約物と仮名の空きを詰める */
+  font-feature-settings: "palt";
 }
 
 a {
@@ -72,25 +83,189 @@ img {
 
 button {
   font: inherit;
+  color: inherit;
   cursor: pointer;
   border: none;
   background: none;
 }
 
+:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 4px;
+  border-radius: var(--radius-s);
+}
+
 ::selection {
-  background-color: var(--color-accent);
-  color: var(--color-white);
+  background-color: var(--color-green);
+  color: var(--color-ink);
 }
 
 .container {
-  max-width: var(--max-width);
+  width: 100%;
+  max-width: calc(var(--max-width) + var(--gutter) * 2);
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 var(--gutter);
 }
 
-@media (max-width: 768px) {
-  .container {
-    padding: 0 5%;
+/* ---- 共通の部品 ---- */
+
+.text-link {
+  text-decoration: underline;
+  text-decoration-color: var(--color-green);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+  transition: text-decoration-color 0.2s ease;
+}
+
+.text-link:hover {
+  text-decoration-color: var(--color-ink);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-ink);
+  color: var(--color-white);
+  font-weight: 700;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.button:hover {
+  background-color: var(--color-green);
+  color: var(--color-ink);
+}
+
+.section-title {
+  font-size: clamp(32px, 4.4vw, 48px);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* ---- 作品カード ---- */
+
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 64px 32px;
+}
+
+.work-grid[data-dense] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 48px 24px;
+}
+
+/* 右の列を下げて、2列を互い違いに見せる */
+@media (min-width: 840px) {
+  .work-grid[data-stagger] {
+    gap: 80px 40px;
+    padding-bottom: 120px;
+  }
+
+  .work-grid[data-stagger] .work-card:nth-child(even) {
+    position: relative;
+    top: 120px;
+  }
+}
+
+.work-card {
+  display: block;
+}
+
+.work-thumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-l);
+  background-color: var(--color-bg-subtle);
+  transition: border-radius 0.5s var(--ease-out-expo);
+}
+
+.work-thumb img,
+.work-thumb video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.3s ease;
+}
+
+/* 白い画像がページの白に溶けないよう、内側に細い輪郭を付ける */
+.work-thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(35 24 21 / 0.12);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.work-title {
+  margin-top: 16px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.work-grid[data-dense] .work-title {
+  font-size: 16px;
+}
+
+.work-desc {
+  text-wrap: pretty;
+  margin-top: 4px;
+}
+
+.work-meta {
+  display: flex;
+  gap: 12px;
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+/* 触れると、ロゴの髪のように角が丸くふくらむ */
+@media (hover: hover) {
+  .work-card:hover .work-thumb {
+    border-radius: 64px;
+  }
+
+  .work-card:hover .work-title {
+    text-decoration: underline;
+    text-decoration-color: var(--color-green);
+    text-decoration-thickness: 4px;
+    text-underline-offset: 6px;
+  }
+}
+
+@media (max-width: 839px) {
+  .work-grid[data-dense] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px 16px;
+  }
+}
+
+@media (max-width: 599px) {
+  .work-grid,
+  .work-grid[data-dense] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  .work-thumb {
+    border-radius: var(--radius-m);
+  }
+}
+
+/* トップのキャラクターも、組み上がる動きが始まるまで隠しておく（JS が動かないときは data-nav が付かず、そのまま見える） */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-nav="push"] [data-intro]:not([data-ready]) {
+    visibility: hidden;
   }
 }
 
@@ -100,11 +275,172 @@ html:not([data-nav="traverse"]) .work-card,
   opacity: 0;
 }
 
-.work-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+/* ---- 作品・配布物の詳細ページ ---- */
+
+.detail-head {
+  padding: 64px 0 40px;
 }
 
-.work-card:hover img {
-  transform: scale(1.03);
+.detail-title {
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 700;
+  line-height: 1.3;
+  /* 長い日本語のタイトルを文節で折り返す */
+  word-break: auto-phrase;
+}
+
+.detail-lead {
+  max-width: 40em;
+  margin-top: 16px;
+}
+
+.detail-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-l);
+  background-color: var(--color-bg-subtle);
+}
+
+.detail-hero > img {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.detail-body {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 720px);
+  gap: 40px 80px;
+  margin-top: 64px;
+}
+
+.detail-facts {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+
+.detail-facts dt {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.rich-content > :first-child {
+  margin-top: 0;
+}
+
+.rich-content h2 {
+  margin: 64px 0 16px;
+  font-size: 24px;
+}
+
+.rich-content h3 {
+  margin: 40px 0 8px;
+  font-size: 20px;
+}
+
+.rich-content p,
+.rich-content ul,
+.rich-content ol,
+.rich-content table {
+  margin-bottom: 16px;
+}
+
+.rich-content ul,
+.rich-content ol {
+  padding-left: 24px;
+}
+
+.rich-content li {
+  margin-bottom: 4px;
+}
+
+.rich-content li::marker {
+  color: var(--color-green);
+}
+
+.rich-content img,
+.rich-content iframe {
+  width: 100%;
+  margin: 32px 0;
+  border: none;
+  border-radius: var(--radius-m);
+}
+
+.rich-content iframe {
+  aspect-ratio: 16 / 9;
+}
+
+.rich-content a:not(.button) {
+  text-decoration: underline;
+  text-decoration-color: var(--color-green);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+  overflow-wrap: anywhere;
+}
+
+.rich-content a:not(.button):hover {
+  text-decoration-color: var(--color-ink);
+}
+
+.rich-content code {
+  padding: 2px 4px;
+  border-radius: 4px;
+  background-color: var(--color-bg-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  overflow-wrap: anywhere;
+}
+
+.rich-content pre {
+  margin-bottom: 16px;
+  padding: 16px;
+  overflow-x: auto;
+  border-radius: var(--radius-m);
+}
+
+.rich-content pre code {
+  padding: 0;
+  background: none;
+}
+
+.rich-content table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.rich-content th,
+.rich-content td {
+  padding: 8px 16px 8px 0;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+}
+
+@media (max-width: 839px) {
+  .detail-head {
+    padding: 40px 0 24px;
+  }
+
+  .detail-hero {
+    border-radius: var(--radius-m);
+  }
+
+  .detail-body {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 32px;
+  }
+
+  .detail-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .detail-facts .wide {
+    grid-column: 1 / -1;
+  }
+
+  .rich-content h2 {
+    margin-top: 48px;
+  }
 }

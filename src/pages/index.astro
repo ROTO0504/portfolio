@@ -1,6 +1,7 @@
 ---
 import Layout from "@/layouts/Layout.astro"
-import { HeroSection } from "@/components/HeroSection"
+import Character from "@/components/Character.astro"
+import { HeroCopy } from "@/components/HeroCopy"
 import { WorkGrid } from "@/components/WorkCard"
 import { SectionTitle } from "@/components/SectionTitle"
 import { getWorks } from "@/lib/works"
@@ -16,108 +17,107 @@ const featured = [...appWorks, ...videoWorks].slice(0, 6)
 ---
 
 <Layout>
-  <HeroSection client:load />
-
-  <section class="container section">
-    <div class="section-header">
-      <SectionTitle client:visible title="Works" sub="Selected projects" />
-      <a href="/works" class="view-all">View All →</a>
-    </div>
-    <WorkGrid client:visible works={featured} enableViewTransition={false} alwaysReveal />
+  <section class="container hero">
+    <HeroCopy client:load />
+    <button type="button" class="hero-character" aria-label="キャラクターをつつく">
+      <Character motion="watch" intro />
+    </button>
   </section>
 
-  <section class="container">
-    <a href="/contact" class="contact-link">
-      <span class="contact-label">Contact</span>
-      <span class="contact-text">お仕事のご相談・ご依頼はこちらから</span>
-      <span class="contact-arrow" aria-hidden="true">→</span>
-    </a>
+  <section class="container works">
+    <div class="works-head">
+      <SectionTitle client:visible title="Works" />
+      <a href="/works" class="text-link works-all">すべての作品を見る</a>
+    </div>
+    <WorkGrid client:visible works={featured} enableViewTransition={false} alwaysReveal stagger />
   </section>
 </Layout>
 
 <style>
-  .section {
-    padding-top: 80px;
-    padding-bottom: 80px;
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 40px;
+    min-height: min(calc(100svh - var(--header-height)), 800px);
+    padding-top: 40px;
+    padding-bottom: 64px;
   }
 
-  .section-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-  }
-
-  .view-all {
-    font-size: 14px;
-    color: var(--color-text-secondary);
-    transition: color 0.2s;
-    margin-bottom: 52px;
+  .hero :global(.hero-title) {
+    font-size: clamp(36px, 6.2vw, 88px);
+    font-weight: 700;
+    line-height: 1.25;
     white-space: nowrap;
   }
 
-  .view-all:hover {
-    color: var(--color-text);
+  .hero :global(.hero-title span) {
+    display: block;
   }
 
-  .contact-link {
+  .hero :global([data-hero-line]) {
+    opacity: 0;
+  }
+
+  .hero :global(.hero-lead) {
+    max-width: 30em;
+    margin-top: 32px;
+  }
+
+  .hero-character {
+    justify-self: end;
+    width: min(100%, 600px, 72svh);
+    border-radius: var(--radius-l);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .hero-character :global(svg) {
+    width: 100%;
+  }
+
+  .works {
+    padding-top: 40px;
+  }
+
+  .works-head {
     display: flex;
-    align-items: center;
-    gap: 24px;
-    padding: 40px 0;
-    border-top: 1px solid var(--color-border);
-    border-bottom: 1px solid var(--color-border);
-    color: var(--color-text);
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-bottom: 40px;
   }
 
-  .contact-label {
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    color: var(--color-text-secondary);
-    width: 96px;
-    flex-shrink: 0;
-  }
-
-  .contact-text {
-    flex: 1;
-    font-size: clamp(16px, 2.4vw, 24px);
+  .works-all {
     font-weight: 700;
+    padding: 8px 0;
   }
 
-  .contact-arrow {
-    font-size: 20px;
-    transition: transform 0.3s var(--ease-out-expo);
-  }
-
-  .contact-link:hover .contact-arrow {
-    transform: translateX(6px);
-  }
-
-  @media (max-width: 768px) {
-    .section {
-      padding-top: 48px;
-      padding-bottom: 48px;
+  @media (max-width: 599px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: center;
+      gap: 32px;
+      min-height: 0;
+      padding-top: 32px;
+      padding-bottom: 40px;
     }
 
-    .section-header {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 8px;
+    .hero :global(.hero-title) {
+      font-size: clamp(40px, 12.5vw, 72px);
     }
 
-    .view-all {
+    .hero :global(.hero-lead) {
+      margin-top: 24px;
+    }
+
+    .hero-character {
+      width: min(84%, 360px);
+    }
+
+    .works-head {
       margin-bottom: 24px;
-    }
-
-    .contact-link {
-      flex-wrap: wrap;
-      gap: 8px 16px;
-      padding: 32px 0;
-    }
-
-    .contact-label {
-      width: 100%;
     }
   }
 </style>

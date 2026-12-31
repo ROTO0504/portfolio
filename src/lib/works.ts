@@ -5,6 +5,8 @@ export type Work = {
   title: string
   description: string
   eyecatch: string
+  thumbnail?: string
+  focus?: string
   type: "web" | "mobile" | "video"
   category: string | null
   year: number
@@ -22,6 +24,8 @@ export async function getWorks(): Promise<Work[]> {
       title: entry.data.title,
       description: entry.data.description,
       eyecatch: entry.data.eyecatch,
+      thumbnail: entry.data.thumbnail,
+      focus: entry.data.focus,
       type: entry.data.type,
       category: entry.data.category,
       year: entry.data.year,

@@ -1,7 +1,7 @@
 ---
 title: "Portfolio"
 description: "個人ポートフォリオサイト"
-eyecatch: "https://pub-cc5a3f2a83ec4ac48898b31a8e6bd165.r2.dev/images/portfolio-screenshot.png"
+eyecatch: "/og.png"
 type: "web"
 category: "個人開発"
 year: 2026
