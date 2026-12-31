@@ -1,8 +1,14 @@
 ---
 import Character from "@/components/Character.astro"
 
+type Props = {
+  // 短いページで、本文のキャラクターと同時に見えてしまうときは false にして、髪だけにする
+  face?: boolean
+}
+
 // ページの終わりが、そのままキャラクターの髪と顔になる
 const isContact = Astro.url.pathname.startsWith("/contact")
+const { face = !isContact } = Astro.props
 
 // 髪のふち。ロゴと同じく、大きさの違う円を不揃いに並べる
 const curls = [
@@ -11,7 +17,7 @@ const curls = [
 ]
 ---
 
-<footer class:list={["footer", { "hair-only": isContact }]} transition:animate="none">
+<footer class:list={["footer", { "hair-only": !face }]} transition:animate="none">
   <svg class="curls" data-curls viewBox="0 0 1500 120" aria-hidden="true">
     {curls.map(([cx, cy, r]) => <circle cx={cx} cy={cy} r={r} />)}
   </svg>
@@ -32,8 +38,8 @@ const curls = [
     </div>
   </div>
 
-  {/* Contact には本文にキャラクターがいるので、髪だけにする */}
-  {!isContact && <Character motion="peek" crop="-60 56 320 74" class="face" />}
+  {/* Contact と 404 には本文にキャラクターがいるので、髪だけにする */}
+  {face && <Character motion="peek" crop="-60 56 320 74" class="face" />}
 </footer>
 
 <script>

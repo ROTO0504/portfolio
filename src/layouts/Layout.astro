@@ -9,12 +9,15 @@ type Props = {
   title?: string
   description?: string
   ogImage?: string
+  // フッターにキャラクターの顔を出すか（省略すると Footer が決める）
+  footerFace?: boolean
 }
 
 const {
   title = "ROTO Works",
   description = "Web / Video / Motion Graphics — Portfolio of ROTO",
   ogImage = "/og.png",
+  footerFace,
 } = Astro.props
 
 const pageTitle = title === "ROTO Works" ? title : `${title} | ROTO Works`
@@ -53,7 +56,7 @@ const ogImageUrl = new URL(ogImage, Astro.url).href
     <main>
       <slot />
     </main>
-    <Footer />
+    <Footer face={footerFace} />
     <HairWipe />
   </body>
 </html>

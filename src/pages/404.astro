@@ -5,7 +5,7 @@ import Character from "@/components/Character.astro"
 Astro.response.status = 404
 ---
 
-<Layout title="ページが見つかりません">
+<Layout title="ページが見つかりません" footerFace={false}>
   <section class="container not-found">
     <Character motion="look" class="not-found-character" />
     <h1 class="section-title">ページが見つかりません</h1>
