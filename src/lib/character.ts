@@ -98,8 +98,9 @@ const setup = (svg: SVGSVGElement, signal: AbortSignal) => {
 
   const jump = () =>
     play((tl) => {
-      tl.to(body, { scaleY: 0.86, scaleX: 1.05, duration: 0.14, ease: "power2.out" })
-        .to(body, { y: -34, scaleY: 1.04, scaleX: 0.98, duration: 0.26, ease: "power2.out" })
+      // 高く跳ぶと、髪がヘッダーに切られ、スマホでは上の文に重なる。高さを抑え、踏み込みを深くして勢いを出す
+      tl.to(body, { scaleY: 0.78, scaleX: 1.08, duration: 0.16, ease: "power2.out" })
+        .to(body, { y: -12, scaleY: 1, scaleX: 0.98, duration: 0.26, ease: "power2.out" })
         .to(head, { rotation: -5, duration: 0.26 }, "<")
         .to(eyes, { y: -5, duration: 0.2 }, "<")
         .to(body, { y: 0, scaleY: 1, scaleX: 1, duration: 0.24, ease: "power2.in" })
