@@ -115,7 +115,8 @@ const setup = (svg: SVGSVGElement, signal: AbortSignal) => {
     play((tl) => {
       tl.call(() => setEyes("lid"), [], 0.01)
         .to(head, { rotation: 2, duration: 0.8 })
-        .to(body, { scaleX: 1.12, scaleY: 1.12, duration: 0.2, ease: "back.out(2)" })
+        // 大きくしすぎると、髪がヘッダーと画面の右端に切られ、スマホでは上の文に重なる。少し左に寄せて右を空ける
+        .to(body, { x: -6, scaleX: 1.07, scaleY: 1.07, duration: 0.2, ease: "back.out(2)" })
         .to(body, { duration: 1.3 })
     })
 
