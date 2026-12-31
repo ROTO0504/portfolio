@@ -112,4 +112,19 @@ const { pathname } = Astro.url
       font-size: 16px;
     }
   }
+
+  /* 幅 320 の画面で、ナビが右にはみ出さないように詰める */
+  @media (max-width: 359px) {
+    .logo {
+      gap: 4px;
+    }
+
+    .nav {
+      margin-right: -4px;
+    }
+
+    .nav-link {
+      padding: 0 4px;
+    }
+  }
 </style>
