@@ -21,10 +21,11 @@ export const setupCurls = (signal: AbortSignal) => {
         onComplete: () => { ready = true },
       })
     },
-    // 高さが少し見えてから始める
-    { rootMargin: "0px 0px -12% 0px" },
+    // 画面の下からの距離で決めると、スクロールできない短いページで始まらない。髪そのものが見えたかで決める。
+    // スマホでは左右が画面からはみ出し、全部見えても 3〜4 割なので、小さい値にする
+    { threshold: 0.1 },
   )
-  observer.observe(svg.parentElement!)
+  observer.observe(svg)
 
   window.addEventListener(
     "pointermove",

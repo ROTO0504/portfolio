@@ -11,7 +11,7 @@ const skills = [
 ]
 ---
 
-<Layout title="About" description="ROTO - Video / Motion Graphics / Web">
+<Layout title="About" description="ROTO - Web / Video / Motion Graphics">
   <div class="container">
     <section class="intro">
       <div class="intro-head">
@@ -34,10 +34,6 @@ const skills = [
           }
         </dl>
       </div>
-    </section>
-
-    <section class="showreel">
-      <ShowreelCard client:visible />
     </section>
 
     {
@@ -65,6 +61,11 @@ const skills = [
         </section>
       )
     }
+
+    {/* 今はWebが中心なので、映像は最後に置く */}
+    <section class="showreel">
+      <ShowreelCard client:visible />
+    </section>
   </div>
 </Layout>
 
